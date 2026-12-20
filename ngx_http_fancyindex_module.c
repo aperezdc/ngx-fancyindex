@@ -678,7 +678,6 @@ make_content_buf(
     u_char      *filename, *last;
     ngx_tm_t     tm;
     ngx_array_t  entries;
-    ngx_time_t  *tp;
     ngx_uint_t   i, j;
     ngx_str_t    path;
     ngx_dir_t    dir;
@@ -1054,8 +1053,6 @@ make_content_buf(
     /* Open the <table> tag */
     b->last = ngx_cpymem_ssz(b->last, t06_list1);
 
-    tp = ngx_timeofday();
-
     /* "Parent dir" entry, always first if displayed */
     if (r->uri.len > 1 && alcf->hide_parent == 0) {
         b->last = ngx_cpymem_ssz(b->last,
@@ -1142,7 +1139,10 @@ make_content_buf(
             }
         }
 
-        ngx_gmtime(entry[i].mtime + tp->gmtoff * 60 * alcf->localtime, &tm);
+        if (alcf->localtime)
+            ngx_localtime(entry[i].mtime, &tm);
+        else
+            ngx_gmtime(entry[i].mtime, &tm);
         b->last = ngx_cpymem_ssz(b->last, "</td><td class=\"date\">");
         b->last = ngx_fancyindex_timefmt(b->last, &alcf->time_format, &tm);
         b->last = ngx_cpymem_ssz(b->last, "</td></tr>");

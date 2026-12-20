@@ -1,0 +1,20 @@
+#! /bin/bash
+cat <<---
+Check that fancyindex_localtime uses the UTC offset in effect at each
+file's modification time, not the offset in effect right now. With the
+old code, one of the two files below was shown an hour off, depending
+on whether the test ran during daylight saving time or not.
+https://github.com/aperezdc/ngx-fancyindex/issues/163
+--
+export TZ=Europe/Paris
+nginx_start 'fancyindex_localtime on; fancyindex_time_format "%Y-%m-%d %H:%M";'
+
+mkdir -p "${TESTDIR}/bug163"
+TZ=Europe/Paris touch -t 202301151200 "${TESTDIR}/bug163/winter.txt"
+TZ=Europe/Paris touch -t 202307151200 "${TESTDIR}/bug163/summer.txt"
+
+content=$(fetch /bug163/)
+grep '2023-01-15 12:00' <<< "${content}"
+grep '2023-07-15 12:00' <<< "${content}"
+
+nginx_is_running || fail 'Nginx died'

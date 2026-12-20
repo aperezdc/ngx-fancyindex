@@ -69,7 +69,7 @@ function use () {
 }
 
 function nginx () {
-	env - PATH="${PATH}" "${PREFIX}/sbin/nginx" "$@"
+	env - PATH="${PATH}" ${TZ:+TZ="${TZ}"} "${PREFIX}/sbin/nginx" "$@"
 }
 
 function nginx_conf () {
